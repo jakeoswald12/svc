@@ -289,7 +289,7 @@
 .locList { margin-top: calc(var(--r) * 2.5); }
 .locList a { display: grid; grid-template-columns: calc(var(--r) * 3) 1fr auto; align-items: baseline; column-gap: var(--m); padding: calc(var(--r) * 0.7) 0; border-top: 1px solid rgba(12, 29, 30, 0.14); transition: padding 0.5s var(--ease-swift), background-color 0.4s var(--ease-swift); }
 .locList li:last-child a { border-bottom: 1px solid rgba(12, 29, 30, 0.14); }
-.locList a[data-active], .locList a:focus-visible { background: var(--teal); padding-left: calc(var(--r) * 0.6); padding-right: calc(var(--r) * 0.6); }
+.locList a[data-active], .locList a:focus-visible { background: var(--lime); padding-left: calc(var(--r) * 0.6); padding-right: calc(var(--r) * 0.6); }
 .locList a[data-active] .gray, .locList a:focus-visible .gray { color: var(--black); }
 .locList .mono:last-child { text-align: right; }
 @media (min-width: 640px) {
