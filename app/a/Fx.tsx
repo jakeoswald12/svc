@@ -55,10 +55,17 @@ export default function Fx() {
         el.style.setProperty("--pm", m.toFixed(3));
       }
     };
+    // Scroll-linked effects are frozen at their settled state for stability:
+    // no per-frame style writes while scrolling. Only the hero corners respond to scroll.
+    void update;
+    for (const el of through) el.style.setProperty("--p", "0.5");
+    for (const el of enter) el.style.setProperty("--p", "1");
+    for (const el of fills) el.style.setProperty("--pm", "1");
+    if (hero) hero.style.setProperty("--hp", "0");
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (hero) hero.toggleAttribute("data-scrolled", window.scrollY > 4);
     };
-    update();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
