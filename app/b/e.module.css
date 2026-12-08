@@ -101,6 +101,9 @@
 }
 .btnInner::before { left: 0; transform: translateX(-50%); }
 .btnInner::after { right: 0; transform: translateX(50%); }
+/* Straight-sided variant (nav bar Give) */
+.btnSquare { padding: 0; }
+.btnSquare .btnInner::before, .btnSquare .btnInner::after { display: none; }
 .chars { display: inline-flex; overflow: hidden; padding: 0.2em 0; }
 .chars span { display: inline-block; }
 .btn:hover .chars span, .btn:focus-visible .chars span { animation: slideUpDown 0.4s var(--ease-p1) calc(var(--index) * 12ms); }

@@ -88,7 +88,7 @@ export default function Page() {
             </a>
           ))}
         </nav>
-        <Button href={links.give} label="Give" variant="lime" />
+        <Button href={links.give} label="Give" variant="lime" className={s.btnSquare} />
       </header>
 
       <main>
