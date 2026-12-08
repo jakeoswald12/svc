@@ -30,42 +30,56 @@ export default function Fx() {
     const fills = Array.from(root.querySelectorAll<HTMLElement>("[data-fill]"));
     const hero = root.querySelector<HTMLElement>("[data-hero]");
     const max = new WeakMap<HTMLElement, number>();
+    const last = new WeakMap<HTMLElement, Record<string, string>>();
     let raf = 0;
+
+    // Only write a custom property when its value actually changed.
+    const set = (el: HTMLElement, prop: string, v: number) => {
+      const s = v.toFixed(3);
+      const seen = last.get(el) ?? {};
+      if (seen[prop] === s) return;
+      seen[prop] = s;
+      last.set(el, seen);
+      el.style.setProperty(prop, s);
+    };
 
     const update = () => {
       raf = 0;
+      // 1) Read every measurement first (no writes in between, so no forced layouts).
       const vh = window.innerHeight;
-      if (hero) hero.style.setProperty("--hp", clamp(window.scrollY / hero.offsetHeight).toFixed(3));
-      if (hero) hero.toggleAttribute("data-scrolled", window.scrollY > 4);
-      for (const el of through) {
-        const r = el.getBoundingClientRect();
-        if (r.bottom < -200 || r.top > vh + 200) continue;
-        el.style.setProperty("--p", clamp((vh - r.top) / (vh + r.height)).toFixed(3));
+      const y = window.scrollY;
+      const heroH = hero ? hero.offsetHeight : 1;
+      const rThrough = through.map((el) => el.getBoundingClientRect());
+      const rEnter = enter.map((el) => el.getBoundingClientRect());
+      const rFill = fills.map((el) => el.getBoundingClientRect());
+
+      // 2) Then write.
+      if (hero) {
+        set(hero, "--hp", clamp(y / heroH));
+        hero.toggleAttribute("data-scrolled", y > 4);
       }
-      for (const el of enter) {
-        const r = el.getBoundingClientRect();
-        if (r.top > vh + 200) continue;
-        el.style.setProperty("--p", clamp((vh - r.top) / (vh * 0.75)).toFixed(3));
-      }
-      for (const el of fills) {
-        const r = el.getBoundingClientRect();
+      through.forEach((el, i) => {
+        const r = rThrough[i];
+        if (r.bottom < -200 || r.top > vh + 200) return;
+        set(el, "--p", clamp((vh - r.top) / (vh + r.height)));
+      });
+      enter.forEach((el, i) => {
+        const r = rEnter[i];
+        if (r.top > vh + 200) return;
+        set(el, "--p", clamp((vh - r.top) / (vh * 0.75)));
+      });
+      fills.forEach((el, i) => {
+        const r = rFill[i];
         const p = clamp((vh * 0.92 - r.top) / (r.height + vh * 0.42));
         const m = Math.max(p, max.get(el) ?? 0);
         max.set(el, m);
-        el.style.setProperty("--pm", m.toFixed(3));
-      }
+        set(el, "--pm", m);
+      });
     };
-    // Scroll-linked effects are frozen at their settled state for stability:
-    // no per-frame style writes while scrolling. Only the hero corners respond to scroll.
-    void update;
-    for (const el of through) el.style.setProperty("--p", "0.5");
-    for (const el of enter) el.style.setProperty("--p", "1");
-    for (const el of fills) el.style.setProperty("--pm", "1");
-    if (hero) hero.style.setProperty("--hp", "0");
     const onScroll = () => {
-      if (hero) hero.toggleAttribute("data-scrolled", window.scrollY > 4);
+      if (!raf) raf = requestAnimationFrame(update);
     };
-    onScroll();
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
