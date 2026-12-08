@@ -9,10 +9,11 @@ type Props = {
   variant?: "color" | "mono";    // color: teal + yellow mark. mono: mark and text in currentColor.
   showText?: boolean;            // false = mark only
   className?: string;
+  mainColor?: string;            // override the teal piece, e.g. a darker teal on teal backgrounds
 };
 
-export function SvcMark({ variant = "color", size = "1em" }: { variant?: "color" | "mono"; size?: number | string }) {
-  const main = variant === "color" ? "#08babc" : "currentColor";
+export function SvcMark({ variant = "color", size = "1em", mainColor }: { variant?: "color" | "mono"; size?: number | string; mainColor?: string }) {
+  const main = variant === "color" ? mainColor ?? "#08babc" : "currentColor";
   const accent = variant === "color" ? "#ffdf09" : "currentColor";
   return (
     <svg viewBox="0 0 310 333" aria-hidden="true" style={{ height: size, width: "auto", flexShrink: 0 }}>
@@ -22,7 +23,7 @@ export function SvcMark({ variant = "color", size = "1em" }: { variant?: "color"
   );
 }
 
-export default function SvcLogo({ height = 28, variant = "color", showText = true, className }: Props) {
+export default function SvcLogo({ height = 28, variant = "color", showText = true, className, mainColor }: Props) {
   return (
     <span
       className={[archivo.className, className].filter(Boolean).join(" ")}
@@ -30,7 +31,7 @@ export default function SvcLogo({ height = 28, variant = "color", showText = tru
       aria-label="SVC"
       role="img"
     >
-      <SvcMark variant={variant} size="0.97em" />
+      <SvcMark variant={variant} size="0.97em" mainColor={mainColor} />
       {showText && <span aria-hidden="true">SVC</span>}
     </span>
   );
