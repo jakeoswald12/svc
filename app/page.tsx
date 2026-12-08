@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 const versions = [
-  { path: "/c", name: "C", ref: "Joby Aviation" },
-  { path: "/e", name: "E", ref: "Telescope" },
+  { path: "/a", name: "A", ref: "Joby" },
+  { path: "/b", name: "B", ref: "Telescope" },
 ];
 
 export default function Home() {

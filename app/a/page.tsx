@@ -1,329 +1,313 @@
-import SvcLogo from "@/app/_shared/SvcLogo";
 import {
-  about, brand, footer, impact, lineup, links, nav, newsletter, nextSteps, partners, photos, schedule, tracks, venue, watch,
+  brand, links, nav, about, impact, tracks, lineup, schedule, venue, watch, nextSteps, partners, newsletter, photos, footer,
 } from "@/lib/content";
-import { CountUp, Effects, EmailForm, Nav, Tracks } from "./client";
-import s from "./page.module.css";
-
-const words = brand.tagline.split(". ");
-const taglineA = `${words.slice(0, -1).join(". ")}.`;
-const taglineB = words[words.length - 1];
+import SvcLogo from "@/app/_shared/SvcLogo";
+import Fx from "./Fx";
+import Header from "./Header";
+import Tracks from "./Tracks";
+import Signup from "./Signup";
+import s from "./c.module.css";
 
 const strip = [
-  "/photos/sunday-4.jpg", "/photos/music-3.jpg", "/photos/marketplace-2.jpg", "/photos/schedule-header.jpg",
-  "/photos/film-4.jpg", "/photos/sunday-2.jpg", "/photos/music-2.jpg", "/photos/service-2.jpg",
-  "/photos/marketplace-4.jpg", "/photos/film-3.jpg", "/photos/mission-night.jpg", "/photos/sunday-3.jpg",
+  { src: "/photos/music-2.jpg", size: 1 },
+  { src: "/photos/service-1.jpg", size: 0.62 },
+  { src: "/photos/marketplace-1.jpg", size: 0.82 },
+  { src: "/photos/film-2.jpg", size: 0.56 },
+  { src: "/photos/sunday-3.jpg", size: 0.94 },
+  { src: "/photos/service-3.jpg", size: 0.68 },
+  { src: "/photos/sunday-2.jpg", size: 0.86 },
+  { src: "/photos/marketplace-3.jpg", size: 0.6 },
+  { src: "/photos/music-4.jpg", size: 0.78 },
 ];
 
-const polaroids = [
-  "/photos/next-pray.jpg", "/photos/marketplace-3.jpg", "/photos/sunday-3.jpg",
-  "/photos/next-partner.jpg", "/photos/service-1.jpg", "/photos/next-give.jpg",
-];
+const trackColor: Record<string, string> = Object.fromEntries(tracks.map((t) => [t.name, t.color]));
+const videos = watch.videos.slice(0, 6);
+// Logos that are not white artwork are forced to white on the blue surface.
+const darkLogos = new Set(["RMG Music"]);
+const closing = about.close.split(". ").slice(1).join(". ");
+const external = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {});
 
-const featured = [0, 1, 2, 3, 11].map((i) => watch.videos[i]);
-const trackColor = (name: string) => tracks.find((t) => t.name === name)?.color;
-const wideLogos = new Set(["GAMS", "Serve Source"]);
-const blackLogos = new Set(["RMG Music"]);
-const ext = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
-
-function torn(seed: number, flip = false) {
-  let x = seed;
-  const rnd = () => ((x = (x * 9301 + 49297) % 233280), x / 233280);
-  const pts: string[] = [];
-  for (let i = 0; i <= 120; i++) {
-    const y = 10 + rnd() * 9 + Math.sin(i / 7) * 4 + (rnd() > 0.9 ? rnd() * 8 : 0);
-    pts.push(`${(i / 120) * 1440},${(flip ? 40 - y : y).toFixed(1)}`);
-  }
-  return flip ? `M0,0 L${pts.join(" L")} L1440,0 Z` : `M0,40 L${pts.join(" L")} L1440,40 Z`;
+function Fill({ text, className }: { text: string; className?: string }) {
+  const words = text.split(" ");
+  return (
+    <p className={`${s.fill} ${className ?? ""}`} data-fill>
+      {words.map((w, i) => (
+        <span key={i} style={{ "--w": (i / words.length).toFixed(3) } as React.CSSProperties}>
+          {w}{" "}
+        </span>
+      ))}
+    </p>
+  );
 }
 
-const Play = () => (
-  <span className={s.playIcon} aria-hidden="true">
-    <svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
-  </span>
-);
+function Arrow() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function Page() {
   return (
-    <div className={s.root} data-a-root id="top">
-      <Effects />
-      <a href="#main" className={s.skip}>Skip to main content</a>
-      <Nav />
-
-      <main id="main">
-        {/* Hero */}
-        <section className={s.hero}>
-          <img src={photos.hero} alt="Outdoor stage at dusk with a crowd in front" width={1500} height={1000} className={s.heroMedia} fetchPriority="high" />
-          <span className={s.heroShade} aria-hidden="true" />
-          <div className={`${s.container} ${s.heroInner}`}>
-            <div>
-              <p className={`${s.tag} ${s.heroTag}`}>{brand.edition}</p>
-              <h1 className={s.h1}>
-                {taglineA} <span className={s.gold}>{taglineB}</span>
-              </h1>
-            </div>
-            <div className={s.heroSide}>
-              <p>{brand.note}</p>
-              <a href="#schedule" className={`${s.btn} ${s.btnLg}`}><span>See the schedule</span></a>
-            </div>
+    <div className={s.root} data-c-root id="top">
+      <Fx />
+      <Header />
+      <main>
+        <section className={s.hero} data-tone="dark" data-hero>
+          <div className={s.heroMedia}>
+            <img src={photos.hero} alt="" width={1500} height={1000} fetchPriority="high" />
           </div>
-          <ul className={`${s.container} ${s.heroDates}`}>
-            <li><strong>Dates</strong><span>{brand.dates}</span></li>
-            <li><strong>Venue</strong><span>{brand.venue}</span></li>
-            <li><strong>Admission</strong><span>{brand.admission}</span></li>
-          </ul>
-          <svg className={s.torn} viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d={torn(7)} /></svg>
-        </section>
-
-        {/* About */}
-        <section className={s.section} id="about">
-          <div className={`${s.container} ${s.split}`}>
-            <div>
-              <h2 className={s.h2} data-reveal>About</h2>
-              <p className={s.aboutLead} data-reveal>{about.lead}</p>
-              <div className={s.aboutBody} data-reveal>
-                <p>{about.body}</p>
-                <p>{about.close}</p>
-              </div>
-            </div>
-            <div className={s.splitMedia}>
-              <div className={s.card} data-reveal>
-                <img src="/photos/impact-crowd.jpg" alt="People in the crowd with hands raised" width={1500} height={1000} loading="lazy" className={s.cardImg} style={{ objectPosition: "55% 50%" }} />
-              </div>
-              <div className={s.card} data-reveal style={{ ["--d" as string]: "120ms" }}>
-                <img src="/photos/music-3.jpg" alt="People at the front of the crowd at a night show" width={1500} height={1000} loading="lazy" className={s.cardImg} style={{ objectPosition: "50% 50%" }} />
-              </div>
-            </div>
+          <a className={s.heroCard} href={links.schedule} target="_blank" rel="noreferrer">
+            <span className={s.heroCardTop}>{brand.edition}</span>
+            <span className={s.heroCardCity}>{brand.dates}</span>
+            <span className={s.heroCardFoot}>
+              <span>{brand.venue}<br />{brand.admission}</span>
+              <span className={s.arrowCircle}><Arrow /></span>
+            </span>
+          </a>
+          <p className={s.heroCaption}>{brand.note}</p>
+          <div className={s.heroText}>
+            <h1 className={s.heroTitle}>{brand.tagline}</h1>
+            <p className={s.heroMeta}>
+              <span>{brand.dates}</span>
+              <span>{brand.venue}</span>
+              <span>{brand.admission}</span>
+            </p>
           </div>
         </section>
 
-        {/* Impact */}
-        <section className={`${s.section} ${s.impact}`} id="impact">
-          <div className={s.container}>
-            <h2 className={`${s.h2} ${s.center}`} data-reveal>{impact.heading}</h2>
+        <section id="about" className={s.intro} data-tone="blue">
+          <div className={s.split}>
+            <h2 className={s.h2} data-reveal>About</h2>
+            <div className={s.splitBody}>
+              <Fill text={about.lead} className={s.statement} />
+              <p className={s.lede}>{about.body}</p>
+              <a className={`${s.pill} ${s.pillCream}`} href={links.schedule} target="_blank" rel="noreferrer">See the schedule</a>
+            </div>
+          </div>
+          <div id="impact" className={s.impact}>
+            <h2 className={s.h2} data-reveal>{impact.heading}</h2>
             <dl className={s.stats}>
               {impact.stats.map((st, i) => (
-                <div key={st.label} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }}>
-                  <dd><CountUp value={st.value} /></dd>
+                <div key={st.label} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
                   <dt>{st.label}</dt>
+                  <dd>{st.value}</dd>
                 </div>
               ))}
             </dl>
-            <p className={s.past} data-reveal>{impact.past}</p>
+            <p className={s.past}>{impact.past}</p>
           </div>
         </section>
 
-        {/* Tracks */}
-        <section className={s.section} id="tracks">
-          <div className={s.container}>
-            <h2 className={`${s.h2} ${s.center}`} data-reveal>Tracks</h2>
-            <Tracks />
-          </div>
+        <section id="tracks" className={`${s.over} ${s.tracks}`} data-tone="light">
+          <h2 className={s.giant} data-reveal>Tracks</h2>
+          <Tracks />
         </section>
 
-        {/* Lineup */}
-        <section className={s.section} id="lineup">
-          <div className={s.container}>
-            <h2 className={s.h2} data-reveal>2027 <span className={s.gold}>lineup</span></h2>
-            <ul className={s.speakers}>
-              {lineup.speakers.map((sp, i) => (
-                <li key={sp.name} className={s.speaker} data-reveal style={{ ["--d" as string]: `${(i % 4) * 60}ms` }}>
-                  {sp.photo ? (
-                    <img src={sp.photo} alt="" width={420} height={525} loading="lazy" />
-                  ) : (
-                    <span className={s.speakerInitial} aria-hidden="true">{sp.name[0]}</span>
-                  )}
-                  <div className={s.speakerBody}>
-                    <h3>{sp.name}</h3>
-                    <p>{sp.role}</p>
-                  </div>
+        <div className={s.strip} data-tone="light" data-p>
+          <div className={s.stripTrack}>
+            {strip.map((p) => (
+              <img key={p.src} src={p.src} alt="" width={1500} height={1000} loading="lazy" style={{ "--size": p.size } as React.CSSProperties} />
+            ))}
+          </div>
+        </div>
+
+        <section id="lineup" className={s.section} data-tone="light">
+          <div className={s.head}>
+            <h2 className={s.h2} data-reveal>{lineup.heading}</h2>
+            <a className={s.pill} href={links.lineup} target="_blank" rel="noreferrer">See the lineup</a>
+          </div>
+          <ul className={s.speakers}>
+            {lineup.speakers.map((sp, i) => (
+              <li key={sp.name} data-reveal style={{ "--d": `${i * 50}ms` } as React.CSSProperties}>
+                {sp.photo ? (
+                  <img src={sp.photo} alt={sp.name} width={420} height={525} loading="lazy" />
+                ) : (
+                  <div className={s.speakerTile} aria-hidden="true"><span>{sp.name}</span></div>
+                )}
+                <h3>{sp.name}</h3>
+                <p>{sp.role}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={s.more}><span className={s.chip}>{lineup.more}</span></p>
+        </section>
+
+        <section id="schedule" className={s.section} data-tone="light">
+          <div className={s.head}>
+            <h2 className={s.h2} data-reveal>{schedule.heading}</h2>
+            <a className={s.pill} href={links.schedule} target="_blank" rel="noreferrer">See the schedule</a>
+          </div>
+          <div className={s.days}>
+            {schedule.days.map((d, i) => (
+              <article key={d.day} className={s.day} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties}>
+                <span className={s.cardNum}>{d.label}</span>
+                <h3>{d.day}</h3>
+                <ul>
+                  {d.items.map((it) => (
+                    <li key={it.title}>
+                      <span className={s.dayTrack} style={{ "--tc": trackColor[it.track] ?? "var(--black)" } as React.CSSProperties}>{it.track}</span>
+                      <h4>{it.title}</h4>
+                      <p>{[it.time, it.place].filter(Boolean).join(" · ")}</p>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <p className={s.note}>{schedule.note}</p>
+        </section>
+
+        <section id="venue" className={s.section} data-tone="light">
+          <div className={s.head}>
+            <h2 className={s.h2} data-reveal>{venue.heading}</h2>
+          </div>
+          <figure className={s.venueMedia} data-reveal>
+            <img src={venue.photo} alt={venue.name} width={1600} height={640} loading="lazy" />
+            <figcaption>{venue.photoCredit}</figcaption>
+          </figure>
+          <div className={s.venueGrid}>
+            <div className={s.venueName} data-reveal>
+              <h3>{venue.name}</h3>
+              <p>{venue.address}</p>
+            </div>
+            <ul className={s.places}>
+              {venue.places.map((p) => (
+                <li key={p.name} data-reveal>
+                  <h3>{p.name}</h3>
+                  <p>{p.use}</p>
                 </li>
               ))}
             </ul>
-            <p className={`${s.tag} ${s.more}`} data-reveal>{lineup.more}</p>
           </div>
-        </section>
-
-        {/* Schedule */}
-        <section className={s.section} id="schedule">
-          <div className={s.container}>
-            <h2 className={`${s.h2} ${s.center}`} data-reveal>{schedule.heading}</h2>
-            <ol className={s.days}>
-              {schedule.days.map((d, i) => (
-                <li key={d.day} className={s.day} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }}>
-                  <p className={s.tag}>{d.label}</p>
-                  <h3>{d.day}</h3>
-                  <ul>
-                    {d.items.map((it) => (
-                      <li key={it.title}>
-                        <p className={s.dayMeta}>
-                          <i className={s.dot} style={trackColor(it.track) ? { ["--c" as string]: trackColor(it.track) } : undefined} aria-hidden="true" />
-                          {it.track}
-                          {it.time && <em>{it.time}</em>}
-                        </p>
-                        <h4>{it.title}</h4>
-                        <p>{it.place}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ol>
-            <div className={s.below} data-reveal>
-              <p>{schedule.note}</p>
-              <a href={links.schedule} {...ext(links.schedule)} className={`${s.btn} ${s.btnOutline}`}><span>See the schedule</span></a>
-            </div>
-          </div>
-        </section>
-
-        {/* Venue */}
-        <section className={s.section} id="venue">
-          <div className={`${s.container} ${s.split}`}>
-            <div>
-              <h2 className={s.h2} data-reveal>{venue.heading}</h2>
-              <h3 className={s.venueName} data-reveal>{venue.name}</h3>
-              <p className={`${s.tag} ${s.venueAddress}`} data-reveal>{venue.address}</p>
-              <ul className={`${s.formatList} ${s.venueList}`}>
-                {venue.points.map((pt, i) => (
-                  <li key={pt.title} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }}>
-                    <div>
-                      <h3>{pt.title}</h3>
-                      <p>{pt.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <figure className={s.venuePhoto} data-reveal>
-                <div className={s.card}>
-                  <img src={venue.photo} alt="Huston-Tillotson University campus" width={1600} height={640} loading="lazy" className={s.cardImg} />
+          <ol className={s.points}>
+            {venue.points.map((p, i) => (
+              <li key={p.title} data-reveal style={{ "--d": `${i * 70}ms` } as React.CSSProperties}>
+                <span>{i + 1}</span>
+                <div>
+                  <h3>{p.title}</h3>
+                  <p>{p.body}</p>
                 </div>
-                <figcaption>{venue.photoCredit}</figcaption>
-              </figure>
-              <ul className={s.rows} data-reveal>
-                {venue.places.map((pl) => (
-                  <li key={pl.name}>
-                    <strong>{pl.name}</strong>
-                    <span>{pl.use}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        {/* Watch */}
-        <section className={s.section} id="watch">
-          <div className={s.container}>
-            <h2 className={`${s.h2} ${s.center}`} data-reveal>{watch.heading}</h2>
+        <section id="watch" className={s.watch} data-tone="dark" data-enter>
+          <div className={s.watchFrame}>
+            <div className={s.head}>
+              <h2 className={s.h2}>{watch.heading}</h2>
+              <a className={`${s.pill} ${s.pillCream}`} href={watch.cta.href} target="_blank" rel="noreferrer">{watch.cta.label}</a>
+            </div>
             <ul className={s.videos}>
-              {featured.map((v, i) => (
-                <li key={v.id} className={i === 0 ? s.vidLeadItem : undefined} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }}>
-                  <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer" className={`${s.vid} ${i === 0 ? s.vidLead : ""}`} aria-label={`Watch ${v.title} on YouTube (opens in a new tab)`}>
+              {videos.map((v) => (
+                <li key={v.id}>
+                  <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer">
                     <span className={s.thumb}>
-                      <img src={`https://i.ytimg.com/vi/${v.id}/${i === 0 ? "maxresdefault" : "hqdefault"}.jpg`} alt="" width={i === 0 ? 1280 : 480} height={i === 0 ? 720 : 360} loading="lazy" />
-                      <Play />
+                      <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" width={480} height={360} loading="lazy" />
+                      <span className={s.playCircle} aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+                      </span>
                     </span>
-                    <span className={s.vidText}>
-                      <span className={s.tag}>{v.tag}</span>
-                      <span className={s.vidTitle}>{v.title}</span>
-                    </span>
+                    <span className={s.videoTag}>{v.tag}</span>
+                    <h3>{v.title}</h3>
                   </a>
                 </li>
               ))}
             </ul>
-            <div className={s.below} data-reveal>
-              <p>{watch.note}</p>
-              <a href={watch.cta.href} {...ext(watch.cta.href)} className={`${s.btn} ${s.btnOutline}`}><span>{watch.cta.label}</span></a>
-            </div>
-          </div>
-          <div className={s.strip} aria-hidden="true">
-            <div className={s.stripTrack}>
-              {[...strip, ...strip].map((p, i) => (
-                <img key={i} src={p} alt="" width={1500} height={1000} loading="lazy" decoding="async" />
-              ))}
-            </div>
+            <p className={s.watchNote}>{watch.note}</p>
           </div>
         </section>
 
-        {/* Next steps */}
-        <section className={s.vision} id="next-steps">
-          <svg className={s.tornTop} viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d={torn(23, true)} /></svg>
-          <div className={s.polaroids} aria-hidden="true">
-            {polaroids.map((p, i) => (
-              <span key={p} className={s.polaroid} data-i={i}>
-                <img src={p} alt="" width={1500} height={1000} loading="lazy" />
-              </span>
+        <section id="next-steps" className={`${s.over} ${s.next}`} data-tone="light">
+          <div className={s.head}>
+            <h2 className={s.h2} data-reveal>{nextSteps.heading}</h2>
+          </div>
+          <div className={s.cards}>
+            {nextSteps.items.map((item, i) => (
+              <article key={item.title} className={s.card} data-reveal style={{ "--d": `${i * 90}ms` } as React.CSSProperties}>
+                <span className={s.cardNum}>0{i + 1}</span>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+                <a className={s.chipLink} href={item.href} {...external(item.href)}>{item.cta}</a>
+                <img src={item.photo} alt="" width={1500} height={1000} loading="lazy" />
+              </article>
             ))}
           </div>
-          <div className={`${s.container} ${s.visionInner}`}>
-            <h2 className={s.h2} data-reveal>{nextSteps.heading}</h2>
-            <ul className={s.steps} data-reveal>
-              {nextSteps.items.map((it) => (
-                <li key={it.title}>
-                  <h3>{it.title}</h3>
-                  <div>
-                    <p>{it.body}</p>
-                    <p className={s.tag}>{it.ref}</p>
-                  </div>
-                  <a href={it.href} {...ext(it.href)} className={`${s.btn} ${it.title === "Give" ? "" : s.btnOutline}`}><span>{it.cta}</span></a>
-                </li>
-              ))}
-            </ul>
-            <p className={s.visionBody} data-reveal>{nextSteps.givingNote}</p>
-          </div>
-          <svg className={s.torn} viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true"><path d={torn(41)} /></svg>
+          <p className={s.note}>{nextSteps.givingNote}</p>
         </section>
 
-        {/* Partners */}
-        <section className={s.section} id="partners">
-          <div className={s.container}>
-            <h2 className={`${s.h2} ${s.center}`} data-reveal>Partners</h2>
-            <ul className={s.partners} data-reveal>
-              {partners.map((p) => (
-                <li key={p.name}>
-                  <img src={p.logo} alt={p.name} width={200} height={80} loading="lazy" data-wide={wideLogos.has(p.name) || undefined} data-white={blackLogos.has(p.name) || undefined} />
-                </li>
-              ))}
-            </ul>
+        <section id="partners" className={s.closing} data-tone="blue">
+          <div className={s.closingHead}>
+            <h2 className={s.giant} data-reveal>Partners</h2>
+            <a className={`${s.pill} ${s.pillCream}`} href={links.partner}>Partner</a>
           </div>
-        </section>
-
-        {/* Email updates */}
-        <section className={s.sectionTight} id="updates">
-          <div className={s.container}>
-            <div className={s.cta} data-reveal>
-              <SvcLogo height={40} className={s.logo} />
-              <h2 className={s.h3}>{newsletter.heading}</h2>
-              <p>{newsletter.body}</p>
-              <EmailForm />
+          <ul className={s.logos}>
+            {partners.map((p) => (
+              <li key={p.name} data-reveal>
+                <img src={p.logo} alt={p.name} width={160} height={60} loading="lazy" data-white={darkLogos.has(p.name) ? "" : undefined} />
+              </li>
+            ))}
+          </ul>
+          <div id="updates" className={s.split}>
+            <h2 className={s.h2} data-reveal>{newsletter.heading}</h2>
+            <div className={s.splitBody}>
+              <p className={s.statement}>{newsletter.body}</p>
+              <Signup />
             </div>
           </div>
+          <figure className={s.closingMedia} data-enter>
+            <img src={photos.crowd[0]} alt="" width={1500} height={1000} loading="lazy" />
+            <figcaption>{closing}</figcaption>
+          </figure>
         </section>
       </main>
 
-      <footer className={s.footer}>
-        <div className={`${s.container} ${s.footerInner}`}>
-          <div className={s.footerBrand}>
-            <a href="#top" aria-label="Back to top"><SvcLogo height={34} className={s.logo} /></a>
+      <footer className={s.footer} data-tone="blue">
+        <div className={s.footTop}>
+          <div className={s.footLegal}>
             <p>{footer.legal}</p>
             <p>{footer.credit}</p>
           </div>
-          <nav className={s.footerCols} aria-label="Footer">
+          <div className={s.footCols}>
             <div>
-              <h2>Sections</h2>
-              <ul>{nav.map((n) => <li key={n.href}><a href={n.href}>{n.label}</a></li>)}</ul>
+              <h3>{brand.fullName}</h3>
+              <ul>
+                {nav.map((n) => (
+                  <li key={n.href}><a href={n.href}>{n.label}</a></li>
+                ))}
+              </ul>
             </div>
             <div>
-              <h2>Links</h2>
-              <ul>{footer.links.map((l) => <li key={l.label}><a href={l.href} {...ext(l.href)}>{l.label}</a></li>)}</ul>
+              <h3>Links</h3>
+              <ul>
+                {footer.links.map((it) => (
+                  <li key={it.label}><a href={it.href} {...external(it.href)}>{it.label}</a></li>
+                ))}
+              </ul>
             </div>
             <div>
-              <h2>Social</h2>
-              <ul>{footer.social.map((l) => <li key={l.label}><a href={l.href} {...ext(l.href)}>{l.label}</a></li>)}</ul>
+              <h3>Social</h3>
+              <ul>
+                {footer.social.map((it) => (
+                  <li key={it.label}><a href={it.href} target="_blank" rel="noreferrer">{it.label}</a></li>
+                ))}
+              </ul>
             </div>
-          </nav>
+          </div>
+        </div>
+        <div className={s.footBottom}>
+          <a href="#top" className={s.footMark} aria-label={brand.fullName}>
+            <SvcLogo height="1em" variant="mono" />
+          </a>
+          <a className={s.footCta} href={links.give} target="_blank" rel="noreferrer">
+            Give <Arrow />
+          </a>
+        </div>
+        <div className={s.stripes} aria-hidden="true">
+          <span />
+          <span />
         </div>
       </footer>
     </div>
