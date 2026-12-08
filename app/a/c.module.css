@@ -152,11 +152,13 @@
   background: var(--blue);
   color: var(--cream);
 }
+[data-scrolled] > .heroMedia { border-radius: 0 0 var(--r-xl) var(--r-xl); }
 .heroMedia {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 0 0 calc(var(--r-xl) * min(1, var(--hp) * 7)) calc(var(--r-xl) * min(1, var(--hp) * 7));
+  border-radius: 0;
+  transition: border-radius 0.6s var(--out-cubic);
   background: #061b1c;
 }
 .heroMedia img {

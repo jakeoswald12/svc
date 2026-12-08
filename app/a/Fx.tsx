@@ -36,6 +36,7 @@ export default function Fx() {
       raf = 0;
       const vh = window.innerHeight;
       if (hero) hero.style.setProperty("--hp", clamp(window.scrollY / hero.offsetHeight).toFixed(3));
+      if (hero) hero.toggleAttribute("data-scrolled", window.scrollY > 4);
       for (const el of through) {
         const r = el.getBoundingClientRect();
         if (r.bottom < -200 || r.top > vh + 200) continue;
