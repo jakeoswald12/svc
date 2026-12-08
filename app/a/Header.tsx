@@ -70,7 +70,7 @@ export default function Header() {
           <span />
         </button>
         <a href="#top" className={s.wordmark} aria-label={brand.fullName} onClick={() => setOpen(false)}>
-          <SvcLogo height="1em" variant={!open && tone === "dark" ? "color" : "mono"} />
+          <SvcLogo height="1em" variant="color" />
         </a>
         <a href={links.give} className={s.headerCta} target="_blank" rel="noreferrer">
           Give
