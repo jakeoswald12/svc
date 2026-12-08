@@ -59,7 +59,7 @@
 .h4 { font-size: calc(var(--r) * 1.17); line-height: 1.05; }
 .gray { color: var(--gray); }
 .dot { display: inline-block; flex: none; width: 0.55em; height: 0.55em; background: var(--black); }
-.tag { display: inline-block; background: var(--lime); color: var(--black); padding: calc(var(--r) * 0.3) calc(var(--r) * 0.5); }
+.tag { display: inline-block; background: var(--teal); color: var(--black); padding: calc(var(--r) * 0.3) calc(var(--r) * 0.5); }
 @media (min-width: 1024px) {
   .mono { font-size: calc(var(--r) * 0.65); }
   .h1 { font-size: calc(var(--r) * 3); }
@@ -70,7 +70,7 @@
 
 /* Button: rectangle with elliptical caps, colour swap and per-character roll on hover */
 .btn {
-  --bg: var(--lime); --fg: var(--black); --hbg: var(--black); --hfg: var(--white);
+  --bg: var(--lime); --fg: var(--black); --hbg: var(--teal); --hfg: var(--black);
   display: inline-flex;
   position: relative;
   isolation: isolate;
@@ -230,7 +230,7 @@
 .tile { position: relative; display: block; overflow: hidden; background: var(--tilebg); aspect-ratio: 1 / 1; }
 .tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease-out4); }
 .card:hover .tile > img { transform: scale(1.045); }
-.tileLime { background: var(--lime); }
+.tileLime { background: var(--teal); }
 .plus {
   position: absolute; right: calc(var(--r) * 0.5); bottom: calc(var(--r) * 0.5);
   width: calc(var(--r) * 2); height: calc(var(--r) * 2);
@@ -286,7 +286,7 @@
 .locList { margin-top: calc(var(--r) * 2.5); }
 .locList a { display: grid; grid-template-columns: calc(var(--r) * 3) 1fr auto; align-items: baseline; column-gap: var(--m); padding: calc(var(--r) * 0.7) 0; border-top: 1px solid rgba(12, 29, 30, 0.14); transition: padding 0.5s var(--ease-swift), background-color 0.4s var(--ease-swift); }
 .locList li:last-child a { border-bottom: 1px solid rgba(12, 29, 30, 0.14); }
-.locList a[data-active], .locList a:focus-visible { background: var(--lime); padding-left: calc(var(--r) * 0.6); padding-right: calc(var(--r) * 0.6); }
+.locList a[data-active], .locList a:focus-visible { background: var(--teal); padding-left: calc(var(--r) * 0.6); padding-right: calc(var(--r) * 0.6); }
 .locList a[data-active] .gray, .locList a:focus-visible .gray { color: var(--black); }
 .locList .mono:last-child { text-align: right; }
 @media (min-width: 640px) {
@@ -305,7 +305,7 @@
 /* Lime blocks */
 .lime {
   margin-top: calc(var(--r) * 6);
-  background: var(--lime);
+  background: var(--teal);
   clip-path: polygon(0 var(--tilt), 100% 0, 100% calc(100% - var(--tilt)), 0 100%);
   padding: calc(var(--tilt) + var(--r) * 4) var(--pad) calc(var(--tilt) + var(--r) * 4);
 }
