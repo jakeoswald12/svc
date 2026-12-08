@@ -79,7 +79,7 @@ export default function Page() {
 
       <header className={s.bar}>
         <a href="#top" className={s.barBrand} aria-label={`${brand.fullName}, back to top`}>
-          <SvcLogo variant="mono" height="1.3em" />
+          <SvcLogo variant="color" height="1.3em" />
         </a>
         <nav className={s.barNav} aria-label="Primary">
           {nav.map((n) => (
@@ -383,7 +383,7 @@ export default function Page() {
           </div>
         </div>
         <div className={s.footerMark}>
-          <SvcLogo variant="mono" height="1em" />
+          <SvcLogo variant="color" height="1em" />
         </div>
         <div className={s.footerBottom}>
           <p className={s.mono}>{footer.legal}</p>
